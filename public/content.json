@@ -44,7 +44,7 @@
     "contactTitle": "Contact"
   },
   "about": {
-    "bio": "I'm Taoyu Yang, a senior undergraduate student at Peking University, majoring in Computer Science.\n\nI am currently a research intern with the [Xiaomi MiMo](https://mimo.xiaomi.com/) team, where I work on multimodal LLMs. My research interests broadly center on multimodal understanding and generation.\n\nIn my spare time, I enjoy traveling and taking photographs. [Here](/gallery) are some of my selected works."
+    "bio": "I'm Taoyu Yang, a senior undergraduate student at Peking University, majoring in Computer Science.\n\nI am currently a research intern with the [Xiaomi MiMo](https://mimo.xiaomi.com/) team, working on LLM post-training.\n\nIn my spare time, I enjoy traveling and taking photographs. [Here](/gallery) are some of my selected works."
   },
   "education": [
     {
