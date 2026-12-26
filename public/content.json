@@ -1,19 +1,25 @@
 {
   "profile": {
-    "name": "Taoyu Yang (杨涛瑜)",
+    "name": "Taoyu Yang",
+    "displayName": "YANG Taoyu",
     "title": "Undergraduate Student",
     "affiliation": "EECS, Peking University",
     "avatarImage": "assets/avatars/avatar-main.jpg",
+    "avatarCaption": {
+      "date": "Mar 2024",
+      "location": "Zhangye, Gansu, China"
+    },
     "avatarImages": [
       "assets/avatars/avatar-main.jpg",
       "assets/avatars/avatar-sunset.jpg"
-    ]
+    ],
+    "chineseName": "杨涛瑜"
   },
   "sections": {
     "about": true,
     "education": true,
     "internship": false,
-    "service": true,
+    "service": false,
     "news": true,
     "publications": false,
     "projects": false,
@@ -39,18 +45,19 @@
     "newsTitle": "News",
     "publicationsTitle": "Publications",
     "projectsTitle": "Projects",
-    "awardsTitle": "Awards",
+    "awardsTitle": "Awards & honors",
     "cvTitle": "CV",
-    "contactTitle": "Contact"
+    "contactTitle": "Contact",
+    "background": "Background"
   },
   "about": {
-    "bio": "I'm Taoyu Yang, a senior undergraduate student at Peking University, majoring in Computer Science.\n\nI am currently a research intern with the [Xiaomi MiMo](https://mimo.xiaomi.com/) team, working on LLM post-training.\n\nIn my spare time, I enjoy traveling and taking photographs. [Here](/gallery) are some of my selected works."
+    "bio": "I’m a senior studying Computer Science at [Peking University](https://english.pku.edu.cn/).\n\nI’m currently working on **LLM post-training** as a research intern at [Xiaomi MiMo](https://mimo.xiaomi.com/), with a focus on robotics. Previously, I did a tiny bit of research on multimodal generation and VLA models for embodied AI.\n\nOutside work, I enjoy traveling and [photographing landscapes](/gallery). In this dizzying age of AI, I cherish my connection with nature and the little things that make us human."
   },
   "education": [
     {
       "title": "Peking University",
-      "meta": "B.S. in Computer Science",
-      "date": "2023.08 - 2027.06 (expected)",
+      "meta": "B.S. in Computer Science, expected June 2027",
+      "date": "Aug 2023 – present",
       "desc": "School of Electronics Engineering and Computer Science"
     }
   ],
@@ -78,12 +85,20 @@
   ],
   "news": [
     {
+      "date": "2026-12",
+      "content": "Spent a wonderful week in Singapore for [ICAIC 2026](https://icaic.sg/)."
+    },
+    {
+      "date": "2026-09",
+      "content": "[MiMo V2.6 series](https://mimo.xiaomi.com/mimo-v2-6) were released."
+    },
+    {
       "date": "2026-04",
-      "content": "I joined Xiaomi MiMo team as a research intern."
+      "content": "I joined Xiaomi MiMo as a research intern."
     },
     {
       "date": "2026-02",
-      "content": "1 paper accepted by CVPR 2026."
+      "content": "One paper was accepted at CVPR 2026."
     }
   ],
   "publications": [
@@ -207,6 +222,22 @@
   ],
   "awards": [
     {
+      "date": "2026",
+      "title": "Gold Medal, ICAIC Team Contest"
+    },
+    {
+      "date": "2026",
+      "title": "Second Prize, ICAIC Huawei Team Challenge"
+    },
+    {
+      "date": "2026",
+      "title": "Merit Student, Peking University"
+    },
+    {
+      "date": "2026",
+      "title": "Third-Class Scholarship, Peking University"
+    },
+    {
       "date": "2025",
       "title": "Chinese Guanggu Scholarship, University-level Scholarship (5%), Peking University"
     },
@@ -252,7 +283,7 @@
       "url": "mailto:i@imyangty.com"
     },
     {
-      "label": "Github",
+      "label": "GitHub",
       "url": "https://github.com/Cgfyufsygsm"
     },
     {
@@ -260,6 +291,6 @@
       "url": "https://scholar.google.com/citations?user=InwA8LAAAAAJ"
     }
   ],
-  "footer": "© 2026 Taoyu Yang.",
+  "footer": "© 2026 YANG Taoyu",
   "backgroundCredit": "Background photo: Mianzimu Peak, Deqin, Yunnan, China (November 2025)."
 }

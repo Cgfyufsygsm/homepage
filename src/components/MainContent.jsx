@@ -1,44 +1,65 @@
+import { useEffect } from 'react';
+import Portrait from './Portrait';
 import { parseYear, splitParagraphs } from '../utils/siteContent';
 
-const renderInlineLinks = (text, keyPrefix) => {
-  const value = String(text || '');
-  const regex = /\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)/g;
-  const parts = [];
-  let lastIndex = 0;
-  let match;
-  let matchIndex = 0;
+// Content supports links and emphasis without accepting arbitrary HTML.
+function InlineText({ text }) {
+  const pattern = /(\*\*[^*]+\*\*|\[[^\]]+\]\((?:https?:\/\/|\/)[^\s)]+\))/g;
+  return text.split(pattern).map((part, index) => {
+    if (index % 2 === 0) return part;
+    if (part.startsWith('**')) return <strong key={index}>{part.slice(2, -2)}</strong>;
+    const boundary = part.indexOf('](');
+    const label = part.slice(1, boundary);
+    const url = part.slice(boundary + 2, -1);
+    return <a key={index} href={url}>{label}</a>;
+  });
+}
 
-  while ((match = regex.exec(value)) !== null) {
-    const [fullMatch, label, url] = match;
-    const start = match.index;
+const month = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-    if (start > lastIndex) {
-      parts.push(value.slice(lastIndex, start));
-    }
+function News({ items }) {
+  return items.map(({ date, content }) => (
+    <div className="row" key={date + content}>
+      <time dateTime={date}>{/^\d{4}-\d{2}$/.test(date) ? month.format(new Date(date)) : date}</time>
+      <p><InlineText text={content} /></p>
+    </div>
+  ));
+}
 
-    const isExternal = /^https?:\/\//.test(url);
-    parts.push(
-      <a
-        key={`${keyPrefix}-link-${matchIndex}`}
-        href={url}
-        target={isExternal ? '_blank' : undefined}
-        rel={isExternal ? 'noopener' : undefined}
-      >
-        {label}
-      </a>
-    );
+function Experience({ id, items }) {
+  return items.map((item, index) => (
+    <div className="row" key={item.title + item.date} id={index === 0 ? id : undefined}>
+      <time>{item.date}</time>
+      <div>
+        <strong>{item.title}</strong>
+        <p className="detail">{item.meta}</p>
+        {id !== 'education' && item.desc && <p className="detail">{item.desc}</p>}
+      </div>
+    </div>
+  ));
+}
 
-    lastIndex = start + fullMatch.length;
-    matchIndex += 1;
-  }
-
-  if (lastIndex === 0) return value;
-  if (lastIndex < value.length) {
-    parts.push(value.slice(lastIndex));
-  }
-
-  return parts;
-};
+function Background({ data }) {
+  const awards = [...(data.awards || [])].sort((a, b) => parseYear(b.date) - parseYear(a.date));
+  return (
+    <>
+      {['education', 'service'].map((id) => data.sections?.[id] !== false && (
+        <Experience key={id} id={id} items={data[id] || []} />
+      ))}
+      {data.sections?.awards !== false && awards.length > 0 && (
+        <details id="awards">
+          <summary><strong>{data.labels?.awardsTitle || 'Awards & honors'}</strong></summary>
+          {awards.map((item) => (
+            <div className="row" key={item.date + item.title}>
+              <time>{item.date}</time>
+              <p>{item.title}</p>
+            </div>
+          ))}
+        </details>
+      )}
+    </>
+  );
+}
 
 const renderEntryLinks = (links, keyPrefix) => {
   if (!links || links.length === 0) return null;
@@ -106,186 +127,63 @@ const renderPublicationMeta = (item, keyPrefix) => {
   );
 };
 
-function TimedSection({ id, title, items, emptyText }) {
-  return (
-    <section id={id} className="section reveal">
-      <h2>{title}</h2>
-      <div className="list-grid">
-        {items.length === 0 ? (
-          <p className="meta">{emptyText}</p>
-        ) : (
-          items.map((item, idx) => (
-            <article key={`${item.title || id}-${idx}`}>
-              <div className="timed-row">
-                <div className="timed-main">
-                  <h3>{item.title || ''}</h3>
-                  <p className="meta">{item.meta || ''}</p>
-                  {item.desc ? <p className="desc">{item.desc}</p> : null}
-                </div>
-                <span className="timed-date">{item.date || ''}</span>
-              </div>
-            </article>
-          ))
-        )}
+function SectionContent({ id, data }) {
+  const items = data[id] || [];
+  if (id === 'news') return <News items={items} />;
+  if (id === 'background') return <Background data={data} />;
+  if (id === 'internship') return <Experience items={items} />;
+  if (id === 'cv') {
+    return (
+      <div>
+        <p>{data.cv.note}</p>
+        <a href={data.cv.url}>{data.cv.label}</a>
       </div>
-    </section>
-  );
+    );
+  }
+  return items.map((item) => (
+    <article key={item.title}>
+      <strong>{item.title}</strong>
+      {id === 'publications' ? renderPublicationMeta(item, item.title) : (
+        <>
+          <p className="detail">{item.meta}</p>
+          <p>{item.desc}</p>
+          <p className="detail">{item.tags?.join(' · ')}</p>
+        </>
+      )}
+      {renderEntryLinks(item.links, item.title)}
+    </article>
+  ));
 }
 
-function CardSection({ id, title, items, emptyText }) {
+function MainContent({ data, sections }) {
+  useEffect(() => {
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (target?.tagName === 'DETAILS') target.open = true;
+    target?.scrollIntoView({ behavior: 'instant' });
+  }, []);
+
   return (
-    <section id={id} className="section reveal">
-      <h2>{title}</h2>
-      <div className="card-grid">
-        {items.length === 0 ? (
-          <article><p className="meta">{emptyText}</p></article>
-        ) : (
-          items.map((item, idx) => (
-            <article key={`${item.title || id}-${idx}`}>
-              <h3>{item.title || ''}</h3>
-              {id === 'publications' ? (
-                renderPublicationMeta(item, `${id}-${idx}`)
-              ) : (
-                <p className="meta">{item.meta || ''}</p>
-              )}
-              {id !== 'publications' && item.desc ? <p className="desc">{item.desc}</p> : null}
-              {id !== 'publications' && (item.tags || []).length > 0 && (
-                <div className="tags">
-                  {item.tags.map((tag) => <span key={`${item.title || id}-${tag}`}>{tag}</span>)}
-                </div>
-              )}
-              {renderEntryLinks(item.links || [], `${id}-${idx}`)}
-            </article>
-          ))
+    <main>
+      <div id="about">
+        <Portrait profile={data.profile} />
+        {data.sections?.about !== false && (
+          <div className="bio">
+            {splitParagraphs(data.about?.bio).map((line) => <p key={line}><InlineText text={line} /></p>)}
+          </div>
         )}
+        <div className="links">
+          {data.contact?.filter((item) => item.url).map(({ label, url }) => (
+            <a key={url} href={url}>{label}</a>
+          ))}
+        </div>
       </div>
-    </section>
-  );
-}
-
-function MainContent({ data }) {
-  const labels = data.labels || {};
-  const aboutParagraphs = splitParagraphs(data.about?.bio || 'Please fill your bio in content.json.');
-  const awards = [...(data.awards || [])].sort((a, b) => parseYear(b.date) - parseYear(a.date));
-
-  return (
-    <div className="main-content">
-      {data.sections?.about !== false && (
-        <section id="about" className="section reveal">
-          <h2>{labels.aboutTitle || labels.about || 'About'}</h2>
-          <div id="about-content">
-            {aboutParagraphs.map((line, idx) => (
-              <p key={idx} className="desc">
-                {renderInlineLinks(line, `about-${idx}`)}
-              </p>
-            ))}
-          </div>
+      {sections.map((id) => (
+        <section id={id} key={id}>
+          <h2>{data.labels?.[`${id}Title`] || data.labels?.[id] || id}</h2>
+          <SectionContent id={id} data={data} />
         </section>
-      )}
-
-      {data.sections?.news !== false && (
-        <section id="news" className="section reveal">
-          <h2>{labels.newsTitle || labels.news || 'News'}</h2>
-          <div id="news-list" className="list-grid">
-            {(data.news || []).length === 0 ? (
-              <p className="meta">No news yet.</p>
-            ) : (
-              <ul className="news-items">
-                {(data.news || []).map((item, idx) => (
-                  <li key={`${item.date || 'news'}-${idx}`}>
-                    <span className="news-date">{item.date || ''}</span>
-                    <span className="news-content">{item.content || ''}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
-      )}
-
-      {data.sections?.publications !== false && (
-        <CardSection
-          id="publications"
-          title={labels.publicationsTitle || labels.publications || 'Publications'}
-          items={data.publications || []}
-          emptyText="No publications yet."
-        />
-      )}
-
-      {data.sections?.internship !== false && (
-        <TimedSection
-          id="internship"
-          title={labels.internshipTitle || labels.internship || 'Internship'}
-          items={data.internship || []}
-          emptyText="No internship entries yet."
-        />
-      )}
-
-      {data.sections?.education !== false && (
-        <TimedSection
-          id="education"
-          title={labels.educationTitle || labels.education || 'Education'}
-          items={data.education || []}
-          emptyText="No education entries yet."
-        />
-      )}
-
-      {data.sections?.service !== false && (
-        <TimedSection
-          id="service"
-          title={labels.serviceTitle || labels.service || 'Service'}
-          items={data.service || []}
-          emptyText="No service entries yet."
-        />
-      )}
-
-      {data.sections?.projects !== false && (
-        <CardSection
-          id="projects"
-          title={labels.projectsTitle || labels.projects || 'Projects'}
-          items={data.projects || []}
-          emptyText="No projects yet."
-        />
-      )}
-
-      {data.sections?.awards !== false && (
-        <section id="awards" className="section reveal">
-          <h2>{labels.awardsTitle || labels.awards || 'Awards'}</h2>
-          <div id="award-list" className="list-grid">
-            {awards.length === 0 ? (
-              <p className="meta">No awards yet.</p>
-            ) : (
-              <ul className="award-items">
-                {awards.map((item, idx) => (
-                  <li key={`${item.date || 'award'}-${idx}`}>
-                    <span className="award-date">{item.date || ''}</span>{' '}
-                    <span className="award-title">{item.title || ''}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
-      )}
-
-      {data.sections?.cv !== false && (
-        <section id="cv" className="section reveal">
-          <h2>{labels.cvTitle || labels.cv || 'CV'}</h2>
-          <p id="cv-note">{data.cv?.note || ''}</p>
-          <p>
-            <a
-              id="cv-link"
-              className="cta"
-              href={data.cv?.url || '#'}
-              target={data.cv?.url && data.cv.url !== '#' ? '_blank' : undefined}
-              rel={data.cv?.url && data.cv.url !== '#' ? 'noopener' : undefined}
-            >
-              {data.cv?.label || 'Download CV'}
-            </a>
-          </p>
-        </section>
-      )}
-    </div>
+      ))}
+    </main>
   );
 }
 
